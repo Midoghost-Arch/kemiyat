@@ -78,6 +78,8 @@
   .twrap th{background:var(--green-l);color:var(--green-d);font-size:10.5px;font-weight:800;line-height:1.3;padding:7px 2px}
   .twrap td{font-weight:700;color:#1c4f3d;white-space:nowrap}
   .twrap td.h{font-weight:800;color:var(--ink)}
+  .twrap th.w{background:#d8f5e7;color:var(--green-d);font-size:10.5px}
+  .twrap td.w{font-weight:800;color:var(--green-d);font-size:13.5px}
   .twrap tr.g td{background:#f4f8f6;color:#3d5a4f;font-weight:800;font-size:11.5px;text-align:start;padding:6px 9px;white-space:normal}
   .twrap tr.cur td{background:#e6f8ef}
   .twrap tbody tr:last-child td{border-bottom:0}
@@ -269,13 +271,16 @@
     return e ? num(e.value) : 0;
   }
   function kgPerM(d) { return d * d / 162; }
+  function steelLine(kgm) {
+    return 'وزن المتر: ' + fmt(kgm, 3) + ' كجم · وزن السيخ 12 م: ' + fmt(kgm * 12, 2) + ' كجم';
+  }
 
   /* ====== الحساب ====== */
   function paintUnit(sec) {
     var u = st.unit[sec], out = $('out-' + sec), lbl = $('lbl-' + sec), sub = $('sub-' + sec), sd = $('sd-' + sec);
     sd.textContent = UTXT[u];
     lbl.textContent = ULAB[u];
-    sub.innerHTML = '&nbsp;';
+    sub.innerHTML = (sec === 'steel') ? steelLine(kgPerM(st.d)) : '&nbsp;';
     out.innerHTML = '—';
 
     var l = gv(sec, 'l'), w = gv(sec, 'w'), h = gv(sec, 'h'), t = gv(sec, 't'), n = gv(sec, 'n');
@@ -286,7 +291,7 @@
       out.innerHTML = fmt(l * n, 2) + '<span class="u">م.ط</span>';
       if (sec === 'steel') {
         var kgm = kgPerM(st.d);
-        sub.innerHTML = 'الوزن: ' + fmt(kgm * l * n, 2) + ' كجم · وزن المتر ' + fmt(kgm, 3) + ' كجم';
+        sub.innerHTML = 'الوزن: ' + fmt(kgm * l * n, 2) + ' كجم · ' + steelLine(kgm);
       }
       return;
     }
@@ -294,7 +299,7 @@
       if (!(l > 0 && w > 0)) return;
       var a = l * w * n;
       out.innerHTML = fmt(a, 2) + '<span class="u">م²</span>';
-      if (sec === 'steel') sub.innerHTML = 'وزن المتر ' + fmt(kgPerM(st.d), 3) + ' كجم';
+      if (sec === 'steel') sub.innerHTML = steelLine(kgPerM(st.d));
       if (sec === 'paint') {
         var c = gvin('paint', 'c'), cov = gvin('paint', 'cov');
         if (c > 0 && cov > 0) sub.innerHTML = 'الدهان: ' + fmt(a * c / cov, 1) + ' لتر';
@@ -309,7 +314,7 @@
     }
     if (!(l > 0 && w > 0 && h > 0)) return;
     out.innerHTML = fmt(l * w * h * n, 2) + '<span class="u">م³</span>';
-    if (sec === 'steel') sub.innerHTML = 'وزن المتر ' + fmt(kgPerM(st.d), 3) + ' كجم';
+    if (sec === 'steel') sub.innerHTML = steelLine(kgPerM(st.d));
   }
 
   function paintStatic(sec) {
@@ -447,7 +452,8 @@
   /* ====== الجداول المرجعية (أرقام محسوبة ومتأكد منها) ====== */
   var TB = {
     steel: {
-      head: ['القطر مم', 'كجم/م', 'وزن السيخ', 'في الطن', 'في 2 طن'],
+      head: ['القطر مم', 'وزن المتر (كجم/م)', 'وزن السيخ 12م', 'في الطن', 'في 2 طن'],
+      emph: 1,
       cap: 'السيخ طوله 12 متر ووزنه بالكيلوجرام · الأعداد لأقل عدد صحيح (سيخ كامل) · الوزن النظري 0.00617 × القطر²، وهو نفس الرقم المتعارف عليه في السوق المصري (12 مم = 0.888 كجم/م).',
       rows: [
         ['r',['8','0.395','4.74','210','421']],
@@ -465,18 +471,70 @@
       cap: 'السمك 2.5 سم · الحجم = العرض × السمك × الطول · عدد الألواح في المتر المكعب لأقل عدد صحيح · الطرد بيختلف من تاجر لتاجر فمش محسوب هنا.',
       planks: {
         10: [
-          ['2','0.005','200'],
-          ['2.5','0.00625','160'],
-          ['3','0.0075','133'],
-          ['4','0.01','100'],
-          ['5','0.0125','80']
+          ['2.00','0.005','200'],
+          ['2.10','0.00525','190'],
+          ['2.20','0.0055','181'],
+          ['2.30','0.00575','173'],
+          ['2.40','0.006','166'],
+          ['2.50','0.00625','160'],
+          ['2.60','0.0065','153'],
+          ['2.70','0.00675','148'],
+          ['2.80','0.007','142'],
+          ['2.90','0.00725','137'],
+          ['3.00','0.0075','133'],
+          ['3.10','0.00775','129'],
+          ['3.20','0.008','125'],
+          ['3.30','0.00825','121'],
+          ['3.40','0.0085','117'],
+          ['3.50','0.00875','114'],
+          ['3.60','0.009','111'],
+          ['3.70','0.00925','108'],
+          ['3.80','0.0095','105'],
+          ['3.90','0.00975','102'],
+          ['4.00','0.01','100'],
+          ['4.10','0.01025','97'],
+          ['4.20','0.0105','95'],
+          ['4.30','0.01075','93'],
+          ['4.40','0.011','90'],
+          ['4.50','0.01125','88'],
+          ['4.60','0.0115','86'],
+          ['4.70','0.01175','85'],
+          ['4.80','0.012','83'],
+          ['4.90','0.01225','81'],
+          ['5.00','0.0125','80']
         ],
         12: [
-          ['2','0.006','166'],
-          ['2.5','0.0075','133'],
-          ['3','0.009','111'],
-          ['4','0.012','83'],
-          ['5','0.015','66']
+          ['2.00','0.006','166'],
+          ['2.10','0.0063','158'],
+          ['2.20','0.0066','151'],
+          ['2.30','0.0069','144'],
+          ['2.40','0.0072','138'],
+          ['2.50','0.0075','133'],
+          ['2.60','0.0078','128'],
+          ['2.70','0.0081','123'],
+          ['2.80','0.0084','119'],
+          ['2.90','0.0087','114'],
+          ['3.00','0.009','111'],
+          ['3.10','0.0093','107'],
+          ['3.20','0.0096','104'],
+          ['3.30','0.0099','101'],
+          ['3.40','0.0102','98'],
+          ['3.50','0.0105','95'],
+          ['3.60','0.0108','92'],
+          ['3.70','0.0111','90'],
+          ['3.80','0.0114','87'],
+          ['3.90','0.0117','85'],
+          ['4.00','0.012','83'],
+          ['4.10','0.0123','81'],
+          ['4.20','0.0126','79'],
+          ['4.30','0.0129','77'],
+          ['4.40','0.0132','75'],
+          ['4.50','0.0135','74'],
+          ['4.60','0.0138','72'],
+          ['4.70','0.0141','70'],
+          ['4.80','0.0144','69'],
+          ['4.90','0.0147','68'],
+          ['5.00','0.015','66']
         ]
       },
       arq: [['2.7','0.027','37'], ['3','0.03','33']]
@@ -490,13 +548,13 @@
       h += '<div class="twrap">';
       if (bk.title) h += '<div class="tbltitle">' + bk.title + '</div>';
       h += '<table><thead><tr>';
-      for (i = 0; i < bk.head.length; i++) h += '<th>' + bk.head[i] + '</th>';
+      for (i = 0; i < bk.head.length; i++) h += '<th' + (t.emph === i ? ' class="w"' : '') + '>' + bk.head[i] + '</th>';
       h += '</tr></thead><tbody>';
       for (i = 0; i < bk.rows.length; i++) {
         var r = bk.rows[i];
         if (r[0] === 'g') { h += '<tr class="g"><td colspan="' + bk.head.length + '">' + r[1] + '</td></tr>'; continue; }
         h += '<tr>';
-        for (j = 0; j < r[1].length; j++) h += '<td' + (j === 0 ? ' class="h"' : '') + '>' + r[1][j] + '</td>';
+        for (j = 0; j < r[1].length; j++) h += '<td' + (j === 0 ? ' class="h"' : (t.emph === j ? ' class="w"' : '')) + '>' + r[1][j] + '</td>';
         h += '</tr>';
       }
       h += '</tbody></table></div>';
@@ -522,7 +580,9 @@
       var r = TB.wood.arq[i];
       h += '<tr><td class="h">' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>';
     }
-    h += '</tbody></table></div><div class="tcap">' + TB.wood.cap + '</div>';
+    h += '</tbody></table></div>';
+    h += '<div class="tcap">العرق 10×10 سم × 3 م = 0.1 × 0.1 × 3 = 0.03 م³ · 1 ÷ 0.03 = 33.3، يعني 33 عرق كامل في المتر المكعب. و2.70 م = 0.027 م³ · 1 ÷ 0.027 = 37.04، يعني 37.</div>';
+    h += '<div class="tcap">' + TB.wood.cap + '</div>';
     return h;
   }
 
