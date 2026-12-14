@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>كميات</title>
 <meta name="theme-color" content="#00a86b">
-<meta name="description" content="حاسبات كميات للموقع: حديد التسليح، خرسانات، محارة، دهان، سيراميك، نجارة، وبلوك.">
+<meta name="description" content="حاسبات كميات للموقع: حديد التسليح، نجارة، خرسانات، محارة، دهان، سيراميك، وبلوك — بالمتر المكعب والمربع والطولي.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -36,9 +36,8 @@
   .sec.on .sh .ar{transform:rotate(180deg)}
   .sb{display:none;padding:10px 12px 12px;border-top:1px solid var(--line)}
   .sec.on .sb{display:block}
-  .frow{display:grid;gap:7px}
-  .f2{grid-template-columns:1fr 1fr}
-  .f3{grid-template-columns:1fr 1fr 1fr}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .fields .wide{grid-column:1 / -1}
   .fl{position:relative;background:#fbfdfc;border:2px solid var(--line);border-radius:12px;padding:5px 9px 4px;padding-inline-end:26px}
   .fl:focus-within{border-color:var(--green);background:var(--green-l)}
   .fl>span{display:block;font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -50,10 +49,13 @@
   .res>span{font-size:12px;font-weight:800;color:var(--green-d);white-space:nowrap}
   .res b{font-size:26px;font-weight:800;color:var(--green-d);letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .res b .u{font-size:12.5px;font-weight:800;color:#3d5a4f;margin-inline-start:4px;letter-spacing:0}
-  .sub{margin:6px 2px 0;font-size:11.5px;font-weight:800;color:var(--muted);text-align:center}
+  .sub{margin:6px 2px 0;font-size:11.5px;font-weight:800;color:var(--muted);text-align:center;line-height:1.6}
   .seg2{display:flex;gap:6px;background:#f1f5f3;border-radius:12px;padding:4px;margin-bottom:9px}
   .seg2 button{flex:1;height:34px;border:0;border-radius:9px;background:transparent;font-family:inherit;font-size:13px;font-weight:800;color:var(--muted);cursor:pointer;padding:0}
   .seg2 button.on{background:#fff;color:var(--green-d);box-shadow:0 1px 3px rgba(15,31,26,.1)}
+  .seg3{display:flex;gap:5px;background:#f1f5f3;border-radius:12px;padding:4px;margin-bottom:9px}
+  .seg3 button{flex:1;height:38px;border:0;border-radius:9px;background:transparent;font-family:inherit;font-size:14px;font-weight:800;color:var(--muted);cursor:pointer;padding:0}
+  .seg3 button.on{background:var(--green);color:#fff;box-shadow:0 2px 6px rgba(0,168,107,.25)}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
   .chips button{flex:1 1 auto;min-width:42px;height:36px;border-radius:10px;border:2px solid var(--line);background:#fbfdfc;
     font-family:inherit;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer;padding:0 4px}
@@ -69,11 +71,12 @@
   <div class="content" id="content">
 
     <section class="sec on" data-s="steel">
-      <button class="sh" data-open="steel"><span class="n">1</span><span class="st">الحديد</span><span class="sd">وزن / طول</span><span class="ar">▾</span></button>
+      <button class="sh"><span class="n">1</span><span class="st">الحديد</span><span class="sd" id="sd-steel">م.ط</span><span class="ar">▾</span></button>
       <div class="sb">
-        <div class="seg2">
-          <button class="on" data-smode="fwd">من الطول للوزن</button>
-          <button data-smode="rev">من الوزن للطول</button>
+        <div class="seg3" data-seg="steel">
+          <button data-u="m3">م³</button>
+          <button data-u="m2">م²</button>
+          <button class="on" data-u="lm">م.ط</button>
         </div>
         <p class="lbl">القطر (مم)</p>
         <div class="chips" id="dchips">
@@ -87,86 +90,22 @@
           <button data-d="22">22</button>
           <button data-d="25">25</button>
         </div>
-        <div class="frow f2" id="sfwd">
-          <div class="fl"><button class="x" data-x="steel" data-f="l">✕</button><span>الطول (م)</span><input data-c="steel" data-f="l" inputmode="decimal" type="text" value="12"></div>
-          <div class="fl"><button class="x" data-x="steel" data-f="n">✕</button><span>العدد</span><input data-c="steel" data-f="n" inputmode="decimal" type="text" value="1"></div>
-        </div>
-        <div class="frow hidden" id="srev">
-          <div class="fl"><button class="x" data-x="steel" data-f="w">✕</button><span>الوزن (كجم)</span><input data-c="steel" data-f="w" inputmode="decimal" type="text"></div>
-          <div class="fl"><button class="x" data-x="steel" data-f="n">✕</button><span>العدد (اختياري)</span><input data-c="steel" data-f="n2" inputmode="decimal" type="text"></div>
-        </div>
-        <div class="res"><span id="lbl-steel">الوزن</span><b id="out-steel">—</b></div>
+        <div class="fields" id="f-steel"></div>
+        <div class="res"><span id="lbl-steel">الطول</span><b id="out-steel">—</b></div>
         <p class="sub" id="sub-steel">&nbsp;</p>
       </div>
     </section>
 
-    <section class="sec" data-s="conc">
-      <button class="sh" data-open="conc"><span class="n">2</span><span class="st">الخرسانات</span><span class="sd">م٣</span><span class="ar">▾</span></button>
-      <div class="sb">
-        <div class="frow f2">
-          <div class="fl"><button class="x" data-x="conc" data-f="l">✕</button><span>الطول (م)</span><input data-c="conc" data-f="l" inputmode="decimal" type="text"></div>
-          <div class="fl"><button class="x" data-x="conc" data-f="w">✕</button><span>العرض (م)</span><input data-c="conc" data-f="w" inputmode="decimal" type="text"></div>
-        </div>
-        <div class="frow f2" style="margin-top:7px">
-          <div class="fl"><button class="x" data-x="conc" data-f="h">✕</button><span>الارتفاع (م)</span><input data-c="conc" data-f="h" inputmode="decimal" type="text"></div>
-          <div class="fl"><button class="x" data-x="conc" data-f="n">✕</button><span>العدد</span><input data-c="conc" data-f="n" inputmode="decimal" type="text" value="1"></div>
-        </div>
-        <div class="res"><span>الحجم</span><b id="out-conc">—</b></div>
-      </div>
-    </section>
-
-    <section class="sec" data-s="mortar">
-      <button class="sh" data-open="mortar"><span class="n">3</span><span class="st">المحارة</span><span class="sd">م٣ مونة</span><span class="ar">▾</span></button>
-      <div class="sb">
-        <div class="frow f2">
-          <div class="fl"><button class="x" data-x="mortar" data-f="a">✕</button><span>المساحة (م٢)</span><input data-c="mortar" data-f="a" inputmode="decimal" type="text"></div>
-          <div class="fl"><button class="x" data-x="mortar" data-f="t">✕</button><span>السمك (سم)</span><input data-c="mortar" data-f="t" inputmode="decimal" type="text" value="2"></div>
-        </div>
-        <div class="res"><span>حجم المونة</span><b id="out-mortar">—</b></div>
-      </div>
-    </section>
-
-    <section class="sec" data-s="paint">
-      <button class="sh" data-open="paint"><span class="n">4</span><span class="st">الدهان</span><span class="sd">لتر</span><span class="ar">▾</span></button>
-      <div class="sb">
-        <div class="frow f2">
-          <div class="fl"><button class="x" data-x="paint" data-f="a">✕</button><span>المساحة (م٢)</span><input data-c="paint" data-f="a" inputmode="decimal" type="text"></div>
-          <div class="fl"><button class="x" data-x="paint" data-f="c">✕</button><span>الأوجه</span><input data-c="paint" data-f="c" inputmode="decimal" type="text" value="2"></div>
-        </div>
-        <div class="frow" style="margin-top:7px">
-          <div class="fl"><button class="x" data-x="paint" data-f="cov">✕</button><span>تغطية اللتر (م٢)</span><input data-c="paint" data-f="cov" inputmode="decimal" type="text" value="10"></div>
-        </div>
-        <div class="res"><span>الدهان المطلوب</span><b id="out-paint">—</b></div>
-      </div>
-    </section>
-
-    <section class="sec" data-s="tiles">
-      <button class="sh" data-open="tiles"><span class="n">5</span><span class="st">السيراميك</span><span class="sd">بلاطة / كرتونة</span><span class="ar">▾</span></button>
-      <div class="sb">
-        <div class="frow f2">
-          <div class="fl"><button class="x" data-x="tiles" data-f="a">✕</button><span>المساحة (م٢)</span><input data-c="tiles" data-f="a" inputmode="decimal" type="text"></div>
-          <div class="fl"><button class="x" data-x="tiles" data-f="ta">✕</button><span>مساحة البلاطة (م٢)</span><input data-c="tiles" data-f="ta" inputmode="decimal" type="text" value="0.36"></div>
-        </div>
-        <div class="frow f2" style="margin-top:7px">
-          <div class="fl"><button class="x" data-x="tiles" data-f="waste">✕</button><span>هالك %</span><input data-c="tiles" data-f="waste" inputmode="decimal" type="text" value="5"></div>
-          <div class="fl"><button class="x" data-x="tiles" data-f="per">✕</button><span>بلاطة في الكرتون</span><input data-c="tiles" data-f="per" inputmode="decimal" type="text" value="4"></div>
-        </div>
-        <div class="res"><span>عدد البلاط</span><b id="out-tiles">—</b></div>
-      </div>
-    </section>
-
     <section class="sec" data-s="wood">
-      <button class="sh" data-open="wood"><span class="n">6</span><span class="st">النجارة</span><span class="sd">م٣ خشب</span><span class="ar">▾</span></button>
+      <button class="sh"><span class="n">2</span><span class="st">النجارة</span><span class="sd">م٣ خشب</span><span class="ar">▾</span></button>
       <div class="sb">
-        <div class="seg2">
+        <div class="seg2" data-seg="wu">
           <button class="on" data-wu="cm">العرض بالسنتيمتر</button>
           <button data-wu="in">العرض بالبوصة</button>
         </div>
-        <div class="frow f2">
+        <div class="fields">
           <div class="fl"><button class="x" data-x="wood" data-f="n">✕</button><span>عدد الألواح</span><input data-c="wood" data-f="n" inputmode="decimal" type="text"></div>
           <div class="fl"><button class="x" data-x="wood" data-f="l">✕</button><span>الطول (م)</span><input data-c="wood" data-f="l" inputmode="decimal" type="text"></div>
-        </div>
-        <div class="frow f2" style="margin-top:7px">
           <div class="fl"><button class="x" data-x="wood" data-f="w">✕</button><span id="lbl-ww">العرض (سم)</span><input data-c="wood" data-f="w" inputmode="decimal" type="text" value="10"></div>
           <div class="fl"><button class="x" data-x="wood" data-f="t">✕</button><span>السمك (سم)</span><input data-c="wood" data-f="t" inputmode="decimal" type="text" value="2.5"></div>
         </div>
@@ -175,17 +114,72 @@
       </div>
     </section>
 
-    <section class="sec" data-s="block">
-      <button class="sh" data-open="block"><span class="n">7</span><span class="st">البلوك</span><span class="sd">عدد</span><span class="ar">▾</span></button>
+    <section class="sec" data-s="conc">
+      <button class="sh"><span class="n">3</span><span class="st">الخرسانات</span><span class="sd" id="sd-conc">م³</span><span class="ar">▾</span></button>
       <div class="sb">
-        <div class="frow f2">
-          <div class="fl"><button class="x" data-x="block" data-f="a">✕</button><span>مساحة الحائط (م٢)</span><input data-c="block" data-f="a" inputmode="decimal" type="text"></div>
-          <div class="fl"><button class="x" data-x="block" data-f="ba">✕</button><span>مساحة البلوكة (م٢)</span><input data-c="block" data-f="ba" inputmode="decimal" type="text" value="0.08"></div>
+        <div class="seg3" data-seg="conc">
+          <button class="on" data-u="m3">م³</button>
+          <button data-u="m2">م²</button>
+          <button data-u="lm">م.ط</button>
         </div>
-        <div class="frow" style="margin-top:7px">
-          <div class="fl"><button class="x" data-x="block" data-f="waste">✕</button><span>هالك %</span><input data-c="block" data-f="waste" inputmode="decimal" type="text" value="5"></div>
+        <div class="fields" id="f-conc"></div>
+        <div class="res"><span id="lbl-conc">الحجم</span><b id="out-conc">—</b></div>
+        <p class="sub" id="sub-conc">&nbsp;</p>
+      </div>
+    </section>
+
+    <section class="sec" data-s="mortar">
+      <button class="sh"><span class="n">4</span><span class="st">المحارة</span><span class="sd" id="sd-mortar">م²</span><span class="ar">▾</span></button>
+      <div class="sb">
+        <div class="seg3" data-seg="mortar">
+          <button data-u="m3">م³</button>
+          <button class="on" data-u="m2">م²</button>
+          <button data-u="lm">م.ط</button>
+        </div>
+        <div class="fields" id="f-mortar"></div>
+        <div class="res"><span id="lbl-mortar">المساحة</span><b id="out-mortar">—</b></div>
+        <p class="sub" id="sub-mortar">&nbsp;</p>
+      </div>
+    </section>
+
+    <section class="sec" data-s="paint">
+      <button class="sh"><span class="n">5</span><span class="st">الدهان</span><span class="sd" id="sd-paint">م²</span><span class="ar">▾</span></button>
+      <div class="sb">
+        <div class="seg3" data-seg="paint">
+          <button data-u="m3">م³</button>
+          <button class="on" data-u="m2">م²</button>
+          <button data-u="lm">م.ط</button>
+        </div>
+        <div class="fields" id="f-paint"></div>
+        <div class="res"><span id="lbl-paint">المساحة</span><b id="out-paint">—</b></div>
+        <p class="sub" id="sub-paint">&nbsp;</p>
+      </div>
+    </section>
+
+    <section class="sec" data-s="tiles">
+      <button class="sh"><span class="n">6</span><span class="st">السيراميك</span><span class="sd">بلاطة / كرتونة</span><span class="ar">▾</span></button>
+      <div class="sb">
+        <div class="fields">
+          <div class="fl"><button class="x" data-x="tiles" data-f="a">✕</button><span>المساحة (م٢)</span><input data-c="tiles" data-f="a" inputmode="decimal" type="text"></div>
+          <div class="fl"><button class="x" data-x="tiles" data-f="ta">✕</button><span>مساحة البلاطة (م٢)</span><input data-c="tiles" data-f="ta" inputmode="decimal" type="text" value="0.36"></div>
+          <div class="fl"><button class="x" data-x="tiles" data-f="waste">✕</button><span>هالك %</span><input data-c="tiles" data-f="waste" inputmode="decimal" type="text" value="5"></div>
+          <div class="fl"><button class="x" data-x="tiles" data-f="per">✕</button><span>بلاطة في الكرتون</span><input data-c="tiles" data-f="per" inputmode="decimal" type="text" value="4"></div>
+        </div>
+        <div class="res"><span>عدد البلاط</span><b id="out-tiles">—</b></div>
+        <p class="sub" id="sub-tiles">&nbsp;</p>
+      </div>
+    </section>
+
+    <section class="sec" data-s="block">
+      <button class="sh"><span class="n">7</span><span class="st">البلوك</span><span class="sd">عدد</span><span class="ar">▾</span></button>
+      <div class="sb">
+        <div class="fields">
+          <div class="fl"><button class="x" data-x="block" data-f="a">✕</button><span>مساحة الحائط (م٢)</span><input data-c="block" data-f="a" inputmode="decimal" type="text"></div>
+          <div class="fl"><button class="x" data-x="block" data-f="ba">✕</button><span>مساحة البلوكة (م²)</span><input data-c="block" data-f="ba" inputmode="decimal" type="text" value="0.08"></div>
+          <div class="fl wide"><button class="x" data-x="block" data-f="waste">✕</button><span>هالك %</span><input data-c="block" data-f="waste" inputmode="decimal" type="text" value="5"></div>
         </div>
         <div class="res"><span>عدد البلوك</span><b id="out-block">—</b></div>
+        <p class="sub" id="sub-block">&nbsp;</p>
       </div>
     </section>
 
@@ -209,80 +203,150 @@
     p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     return p.join('.');
   }
-  function field(card, f) { return document.querySelector('input[data-c="' + card + '"][data-f="' + f + '"]'); }
-  function val(card, f) { var e = field(card, f); return e ? num(e.value) : 0; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
 
-  var st = { d: 12, smode: 'fwd', wu: 'cm' };
-  var KG_PER_M = function (d) { return d * d / 162; };
+  /* ====== الخانات لكل وحدة ====== */
+  var F = {
+    steel: {
+      m3: [['l', 'الطول (م)'], ['w', 'العرض (م)'], ['h', 'الارتفاع (م)'], ['n', 'العدد', '1']],
+      m2: [['l', 'الطول (م)'], ['w', 'العرض (م)'], ['n', 'العدد', '1']],
+      lm: [['l', 'الطول (م)'], ['n', 'العدد', '1']]
+    },
+    conc: {
+      m3: [['l', 'الطول (م)'], ['w', 'العرض (م)'], ['h', 'الارتفاع (م)'], ['n', 'العدد', '1']],
+      m2: [['l', 'الطول (م)'], ['w', 'العرض (م)'], ['n', 'العدد', '1']],
+      lm: [['l', 'الطول (م)'], ['n', 'العدد', '1']]
+    },
+    mortar: {
+      m3: [['l', 'الطول (م)'], ['w', 'العرض (م)'], ['t', 'السمك (سم)', '2'], ['n', 'العدد', '1']],
+      m2: [['l', 'الطول (م)'], ['w', 'العرض (م)'], ['n', 'العدد', '1']],
+      lm: [['l', 'الطول (م)'], ['n', 'العدد', '1']]
+    },
+    paint: {
+      m3: [['l', 'الطول (م)'], ['w', 'العرض (م)'], ['h', 'الارتفاع (م)'], ['n', 'العدد', '1']],
+      m2: [['l', 'الطول (م)'], ['w', 'العرض (م)'], ['n', 'العدد', '1'], ['c', 'الأوجه', '2'], ['cov', 'تغطية اللتر (م²)', '10']],
+      lm: [['l', 'الطول (م)'], ['n', 'العدد', '1']]
+    }
+  };
+  var UTXT = { m3: 'م³', m2: 'م²', lm: 'م.ط' };
+  var ULAB = { m3: 'الحجم', m2: 'المساحة', lm: 'الطول' };
 
-  /* ============ الحديد ============ */
-  function paintSteel() {
-    var kpm = KG_PER_M(st.d), out = $('out-steel'), sub = $('sub-steel'), lbl = $('lbl-steel');
-    var wpm = 'وزن المتر: ' + fmt(kpm, 3) + ' كجم';
-    if (st.smode === 'fwd') {
-      var L = val('steel', 'l'), n = val('steel', 'n');
-      lbl.textContent = 'الوزن';
-      if (!(L > 0)) { out.innerHTML = '—'; sub.innerHTML = wpm; return; }
-      var kg = kpm * L * (n > 0 ? n : 1);
-      out.innerHTML = fmt(kg, 2) + '<span class="u">كجم</span>';
-      sub.innerHTML = wpm + ' · طول السيخ ' + fmt(L, 2) + ' م' + (n > 0 ? ' × ' + fmt(n, 0) : '');
-    } else {
-      var W = val('steel', 'w'), n2 = val('steel', 'n2');
-      lbl.textContent = 'الطول';
-      if (!(W > 0)) { out.innerHTML = '—'; sub.innerHTML = wpm; return; }
-      var m = W / kpm;
-      out.innerHTML = fmt(m, 2) + '<span class="u">م</span>';
-      sub.innerHTML = wpm + (n2 > 0 ? ' · كل سيخ ' + fmt(m / n2, 2) + ' م (' + fmt(n2, 0) + ' سيخ)' : '');
+  var st = { d: 12, wu: 'cm', unit: { steel: 'lm', conc: 'm3', mortar: 'm2', paint: 'm2' }, vals: {} };
+  function vals(sec) { if (!st.vals[sec]) st.vals[sec] = {}; return st.vals[sec]; }
+  function gv(sec, k) { return num(vals(sec)[k]); }
+  function gvin(sec, k) {
+    var e = document.querySelector('input[data-c="' + sec + '"][data-f="' + k + '"]');
+    return e ? num(e.value) : 0;
+  }
+  function kgPerM(d) { return d * d / 162; }
+
+  /* ====== الحساب ====== */
+  function paintUnit(sec) {
+    var u = st.unit[sec], out = $('out-' + sec), lbl = $('lbl-' + sec), sub = $('sub-' + sec), sd = $('sd-' + sec);
+    sd.textContent = UTXT[u];
+    lbl.textContent = ULAB[u];
+    sub.innerHTML = '&nbsp;';
+    out.innerHTML = '—';
+
+    var l = gv(sec, 'l'), w = gv(sec, 'w'), h = gv(sec, 'h'), t = gv(sec, 't'), n = gv(sec, 'n');
+    if (n <= 0) n = 1;
+
+    if (u === 'lm') {
+      if (!(l > 0)) return;
+      out.innerHTML = fmt(l * n, 2) + '<span class="u">م.ط</span>';
+      if (sec === 'steel') {
+        var kgm = kgPerM(st.d);
+        sub.innerHTML = 'الوزن: ' + fmt(kgm * l * n, 2) + ' كجم · وزن المتر ' + fmt(kgm, 3) + ' كجم';
+      }
+      return;
+    }
+    if (u === 'm2') {
+      if (!(l > 0 && w > 0)) return;
+      var a = l * w * n;
+      out.innerHTML = fmt(a, 2) + '<span class="u">م²</span>';
+      if (sec === 'steel') sub.innerHTML = 'وزن المتر ' + fmt(kgPerM(st.d), 3) + ' كجم';
+      if (sec === 'paint') {
+        var c = gv('paint', 'c'), cov = gv('paint', 'cov');
+        if (c > 0 && cov > 0) sub.innerHTML = 'الدهان: ' + fmt(a * c / cov, 1) + ' لتر';
+      }
+      return;
+    }
+    /* م³ */
+    if (sec === 'mortar') {
+      if (!(l > 0 && w > 0 && t > 0)) return;
+      out.innerHTML = fmt(l * w * (t / 100) * n, 3) + '<span class="u">م³</span>';
+      return;
+    }
+    if (!(l > 0 && w > 0 && h > 0)) return;
+    out.innerHTML = fmt(l * w * h * n, 2) + '<span class="u">م³</span>';
+    if (sec === 'steel') sub.innerHTML = 'وزن المتر ' + fmt(kgPerM(st.d), 3) + ' كجم';
+  }
+
+  function paintStatic(sec) {
+    var out = $('out-' + sec), sub = $('sub-' + sec);
+    if (sec === 'wood') {
+      var n = gvin('wood', 'n'), L = gvin('wood', 'l'), W = gvin('wood', 'w'), T = gvin('wood', 't');
+      var wm = st.wu === 'in' ? W * 0.0254 : W / 100;
+      if (!(n > 0 && L > 0 && W > 0 && T > 0)) { out.innerHTML = '—'; sub.innerHTML = '&nbsp;'; return; }
+      out.innerHTML = fmt(n * L * wm * (T / 100), 3) + '<span class="u">م³</span>';
+      sub.innerHTML = 'مسطح: ' + fmt(n * L * wm, 2) + ' م² · العرض ' + fmt(wm * 100, 1) + ' سم · السمك ' + fmt(T, 1) + ' سم';
+      return;
+    }
+    if (sec === 'tiles') {
+      var a = gvin('tiles', 'a'), ta = gvin('tiles', 'ta'), waste = gvin('tiles', 'waste'), per = gvin('tiles', 'per');
+      if (!(a > 0 && ta > 0)) { out.innerHTML = '—'; sub.innerHTML = '&nbsp;'; return; }
+      var cnt = Math.ceil(a / ta * (1 + waste / 100));
+      var p = per > 0 ? per : 1;
+      out.innerHTML = String(cnt) + '<span class="u">بلاطة</span>';
+      sub.innerHTML = Math.ceil(cnt / p) + ' كرتونة';
+      return;
+    }
+    if (sec === 'block') {
+      var ar = gvin('block', 'a'), ba = gvin('block', 'ba'), w2 = gvin('block', 'waste');
+      if (!(ar > 0 && ba > 0)) { out.innerHTML = '—'; sub.innerHTML = '&nbsp;'; return; }
+      out.innerHTML = String(Math.ceil(ar / ba * (1 + w2 / 100))) + '<span class="u">بلوكة</span>';
+      return;
     }
   }
 
-  /* ============ باقي الأقسام ============ */
-  function paintConc() {
-    var l = val('conc', 'l'), w = val('conc', 'w'), h = val('conc', 'h'), n = val('conc', 'n');
-    var out = $('out-conc');
-    if (!(l > 0 && w > 0 && h > 0)) { out.innerHTML = '—'; return; }
-    out.innerHTML = fmt(l * w * h * (n > 0 ? n : 1), 2) + '<span class="u">م٣</span>';
-  }
-  function paintMortar() {
-    var a = val('mortar', 'a'), t = val('mortar', 't'), out = $('out-mortar');
-    if (!(a > 0 && t > 0)) { out.innerHTML = '—'; return; }
-    out.innerHTML = fmt(a * t / 100, 2) + '<span class="u">م٣ مونة</span>';
-  }
-  function paintPaint() {
-    var a = val('paint', 'a'), c = val('paint', 'c'), cov = val('paint', 'cov'), out = $('out-paint');
-    if (!(a > 0 && c > 0 && cov > 0)) { out.innerHTML = '—'; return; }
-    out.innerHTML = fmt(a * c / cov, 1) + '<span class="u">لتر</span>';
-  }
-  function paintTiles() {
-    var a = val('tiles', 'a'), ta = val('tiles', 'ta'), waste = val('tiles', 'waste'), per = val('tiles', 'per'), out = $('out-tiles');
-    if (!(a > 0 && ta > 0)) { out.innerHTML = '—'; return; }
-    var n = Math.ceil(a / ta * (1 + waste / 100));
-    var p = per > 0 ? per : 1;
-    out.innerHTML = String(n) + '<span class="u">بلاطة</span> <span class="u">(' + Math.ceil(n / p) + ' كرتونة)</span>';
-  }
-  function paintWood() {
-    var n = val('wood', 'n'), L = val('wood', 'l'), W = val('wood', 'w'), T = val('wood', 't');
-    var out = $('out-wood'), sub = $('sub-wood');
-    var wm = st.wu === 'in' ? W * 0.0254 : W / 100;
-    var tm = T / 100;
-    if (!(n > 0 && L > 0 && W > 0 && T > 0)) { out.innerHTML = '—'; sub.innerHTML = '&nbsp;'; return; }
-    out.innerHTML = fmt(n * L * wm * tm, 3) + '<span class="u">م٣</span>';
-    sub.innerHTML = 'مسطح: ' + fmt(n * L * wm, 2) + ' م٢ · العرض ' + fmt(wm * 100, 1) + ' سم · السمك ' + fmt(T, 1) + ' سم';
-  }
-  function paintBlock() {
-    var a = val('block', 'a'), ba = val('block', 'ba'), waste = val('block', 'waste'), out = $('out-block');
-    if (!(a > 0 && ba > 0)) { out.innerHTML = '—'; return; }
-    out.innerHTML = String(Math.ceil(a / ba * (1 + waste / 100))) + '<span class="u">بلوكة</span>';
+  /* ====== رسم الخانات ====== */
+  function renderFields(sec) {
+    var box = $('f-' + sec), set = F[sec][st.unit[sec]], v = vals(sec), h = '', i;
+    for (i = 0; i < set.length; i++) {
+      var k = set[i][0], lab = set[i][1], dflt = set[i][2];
+      var cur = (k in v) ? v[k] : (dflt == null ? '' : dflt);
+      h += '<div class="fl"><button class="x" data-x="' + sec + '" data-f="' + k + '">✕</button>'
+        + '<span>' + lab + '</span>'
+        + '<input data-c="' + sec + '" data-f="' + k + '" inputmode="decimal" type="text" value="' + esc(cur) + '"></div>';
+    }
+    box.innerHTML = h;
+
+    var ins = box.querySelectorAll('input');
+    for (i = 0; i < ins.length; i++) {
+      ins[i].addEventListener('input', function () { vals(sec)[this.dataset.f] = this.value; paintUnit(sec); });
+      ins[i].addEventListener('focus', function () { var t = this; setTimeout(function () { try { t.select(); } catch (e) { } }, 20); });
+    }
+    var xs = box.querySelectorAll('.x');
+    for (i = 0; i < xs.length; i++) {
+      xs[i].addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        vals(sec)[this.dataset.f] = '';
+        var inp = box.querySelector('input[data-f="' + this.dataset.f + '"]');
+        if (inp) { inp.value = ''; }
+        paintUnit(sec);
+        if (inp) inp.focus();
+      });
+    }
+    paintUnit(sec);
   }
 
-  var PAINT = { steel: paintSteel, conc: paintConc, mortar: paintMortar, paint: paintPaint, tiles: paintTiles, wood: paintWood, block: paintBlock };
-
-  /* ============ أحداث ============ */
+  /* ====== الأقسام ====== */
   var secs = document.querySelectorAll('.sec');
   for (var i = 0; i < secs.length; i++) {
     (function (s) {
       s.querySelector('.sh').addEventListener('click', function () {
-        var name = s.dataset.s;
         for (var j = 0; j < secs.length; j++) secs[j].classList.toggle('on', secs[j] === s);
         s.scrollIntoView({ block: 'start' });
         var f = s.querySelector('input');
@@ -291,53 +355,65 @@
     })(secs[i]);
   }
 
-  var smBtns = document.querySelectorAll('[data-smode]');
-  for (var a = 0; a < smBtns.length; a++) {
-    smBtns[a].addEventListener('click', function () {
-      st.smode = this.dataset.smode;
-      for (var k = 0; k < smBtns.length; k++) smBtns[k].classList.toggle('on', smBtns[k] === this);
-      $('sfwd').classList.toggle('hidden', st.smode !== 'fwd');
-      $('srev').classList.toggle('hidden', st.smode !== 'rev');
-      paintSteel();
-    });
+  var segs = document.querySelectorAll('.seg3');
+  for (var a = 0; a < segs.length; a++) {
+    (function (seg) {
+      var sec = seg.dataset.seg;
+      var btns = seg.querySelectorAll('button');
+      for (var b = 0; b < btns.length; b++) {
+        btns[b].addEventListener('click', function () {
+          st.unit[sec] = this.dataset.u;
+          for (var k = 0; k < btns.length; k++) btns[k].classList.toggle('on', btns[k] === this);
+          renderFields(sec);
+        });
+      }
+    })(segs[a]);
   }
 
   var dchips = document.querySelectorAll('#dchips button');
-  for (var b = 0; b < dchips.length; b++) {
-    dchips[b].addEventListener('click', function () {
+  for (var c = 0; c < dchips.length; c++) {
+    dchips[c].addEventListener('click', function () {
       st.d = num(this.dataset.d);
       for (var k = 0; k < dchips.length; k++) dchips[k].classList.toggle('on', dchips[k] === this);
-      paintSteel();
+      paintUnit('steel');
     });
   }
 
   var wuBtns = document.querySelectorAll('[data-wu]');
-  for (var c = 0; c < wuBtns.length; c++) {
-    wuBtns[c].addEventListener('click', function () {
+  for (var d = 0; d < wuBtns.length; d++) {
+    wuBtns[d].addEventListener('click', function () {
       st.wu = this.dataset.wu;
       for (var k = 0; k < wuBtns.length; k++) wuBtns[k].classList.toggle('on', wuBtns[k] === this);
       $('lbl-ww').textContent = 'العرض (' + (st.wu === 'in' ? 'بوصة' : 'سم') + ')';
-      paintWood();
+      paintStatic('wood');
     });
   }
 
-  var inputs = document.querySelectorAll('input');
-  for (var m = 0; m < inputs.length; m++) {
-    inputs[m].addEventListener('input', function () { PAINT[this.dataset.c](); });
-    inputs[m].addEventListener('focus', function () { var t = this; setTimeout(function () { try { t.select(); } catch (e) { } }, 20); });
+  /* الأقسام الثابتة (نجارة/سيراميك/بلوك) */
+  var stat = document.querySelectorAll('input[data-c="wood"],input[data-c="tiles"],input[data-c="block"]');
+  for (var e = 0; e < stat.length; e++) {
+    stat[e].addEventListener('input', function () { paintStatic(this.dataset.c); });
+    stat[e].addEventListener('focus', function () { var t = this; setTimeout(function () { try { t.select(); } catch (e) { } }, 20); });
   }
-  var clears = document.querySelectorAll('.x');
-  for (var q = 0; q < clears.length; q++) {
-    clears[q].addEventListener('click', function (e) {
+  var xs2 = document.querySelectorAll('.x[data-x="wood"],.x[data-x="tiles"],.x[data-x="block"]');
+  for (var f = 0; f < xs2.length; f++) {
+    xs2[f].addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
-      var inp = field(this.dataset.x, this.dataset.f);
+      var sec = this.dataset.x;
+      var inp = document.querySelector('input[data-c="' + sec + '"][data-f="' + this.dataset.f + '"]');
       if (inp) { inp.value = ''; }
-      PAINT[this.dataset.x]();
+      paintStatic(sec);
       if (inp) inp.focus();
     });
   }
 
-  for (var key in PAINT) PAINT[key]();
+  renderFields('steel');
+  renderFields('conc');
+  renderFields('mortar');
+  renderFields('paint');
+  paintStatic('wood');
+  paintStatic('tiles');
+  paintStatic('block');
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
