@@ -81,7 +81,9 @@
   .twrap tr.g td{background:#f4f8f6;color:#3d5a4f;font-weight:800;font-size:11.5px;text-align:start;padding:6px 9px;white-space:normal}
   .twrap tr.cur td{background:#e6f8ef}
   .twrap tbody tr:last-child td{border-bottom:0}
-  .tcap{padding:7px 9px;font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.55;background:#fbfdfc;border-top:1px solid var(--line);text-align:start}
+  .twrap + .twrap{margin-top:8px}
+  .tbltitle{font-size:11.5px;font-weight:800;color:#3d5a4f;background:#f4f8f6;padding:7px 9px;border-bottom:1px solid var(--line);text-align:start}
+  .tcap{margin-top:8px;padding:7px 9px;font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.55;background:#fbfdfc;border:1px solid var(--line);border-radius:12px;text-align:start}
 </style>
 </head>
 <body>
@@ -459,40 +461,61 @@
       ]
     },
     wood: {
-      head: ['العرض سم', 'الطول م', 'حجم اللوح م³', 'لوح في م³'],
       cap: 'السمك 2.5 سم · الحجم = العرض × السمك × الطول · عدد الألواح في المتر المكعب لأقل عدد صحيح · الطرد بيختلف من تاجر لتاجر فمش محسوب هنا.',
-      rows: [
-        ['g','ألواح عرض 10 سم — سمك 2.5 سم'],
-        ['r',['10','2','0.005','200']],
-        ['r',['10','2.5','0.00625','160']],
-        ['r',['10','3','0.0075','133']],
-        ['r',['10','4','0.01','100']],
-        ['r',['10','5','0.0125','80']],
-        ['g','ألواح عرض 12 سم — سمك 2.5 سم'],
-        ['r',['12','2','0.006','166']],
-        ['r',['12','2.5','0.0075','133']],
-        ['r',['12','3','0.009','111']],
-        ['r',['12','4','0.012','83']],
-        ['r',['12','5','0.015','66']],
-        ['g','عروق 10×10 سم'],
-        ['r',['10×10','2.7','0.027','37']],
-        ['r',['10×10','3','0.03','33']]
+      blocks: [
+        {
+          title: 'ألواح عرض 10 سم × سمك 2.5 سم',
+          head: ['الطول م', 'حجم اللوح م³', 'لوح في م³'],
+          rows: [
+            ['r',['2','0.005','200']],
+            ['r',['2.5','0.00625','160']],
+            ['r',['3','0.0075','133']],
+            ['r',['4','0.01','100']],
+            ['r',['5','0.0125','80']]
+          ]
+        },
+        {
+          title: 'ألواح عرض 12 سم × سمك 2.5 سم',
+          head: ['الطول م', 'حجم اللوح م³', 'لوح في م³'],
+          rows: [
+            ['r',['2','0.006','166']],
+            ['r',['2.5','0.0075','133']],
+            ['r',['3','0.009','111']],
+            ['r',['4','0.012','83']],
+            ['r',['5','0.015','66']]
+          ]
+        },
+        {
+          title: 'عروق 10×10 سم',
+          head: ['الطول م', 'حجم العرق م³', 'عرق في م³'],
+          rows: [
+            ['r',['2.7','0.027','37']],
+            ['r',['3','0.03','33']]
+          ]
+        }
       ]
     }
   };
 
   function tableHTML(key) {
-    var t = TB[key], h = '<div class="twrap"><table><thead><tr>', i, j;
-    for (i = 0; i < t.head.length; i++) h += '<th>' + t.head[i] + '</th>';
-    h += '</tr></thead><tbody>';
-    for (i = 0; i < t.rows.length; i++) {
-      var r = t.rows[i];
-      if (r[0] === 'g') { h += '<tr class="g"><td colspan="' + t.head.length + '">' + r[1] + '</td></tr>'; continue; }
-      h += '<tr>';
-      for (j = 0; j < r[1].length; j++) h += '<td' + (j === 0 ? ' class="h"' : '') + '>' + r[1][j] + '</td>';
-      h += '</tr>';
+    var t = TB[key], blocks = t.blocks || [{ head: t.head, rows: t.rows }], h = '', i, j, b;
+    for (b = 0; b < blocks.length; b++) {
+      var bk = blocks[b];
+      h += '<div class="twrap">';
+      if (bk.title) h += '<div class="tbltitle">' + bk.title + '</div>';
+      h += '<table><thead><tr>';
+      for (i = 0; i < bk.head.length; i++) h += '<th>' + bk.head[i] + '</th>';
+      h += '</tr></thead><tbody>';
+      for (i = 0; i < bk.rows.length; i++) {
+        var r = bk.rows[i];
+        if (r[0] === 'g') { h += '<tr class="g"><td colspan="' + bk.head.length + '">' + r[1] + '</td></tr>'; continue; }
+        h += '<tr>';
+        for (j = 0; j < r[1].length; j++) h += '<td' + (j === 0 ? ' class="h"' : '') + '>' + r[1][j] + '</td>';
+        h += '</tr>';
+      }
+      h += '</tbody></table></div>';
     }
-    return h + '</tbody></table><div class="tcap">' + t.cap + '</div></div>';
+    return h + '<div class="tcap">' + t.cap + '</div>';
   }
 
   function markSteelRow() {
