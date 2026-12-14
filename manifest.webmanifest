@@ -2,7 +2,7 @@
   "id": "/kemiyat/",
   "name": "كميات",
   "short_name": "كميات",
-  "description": "حاسبات كميات للموقع: حديد التسليح، خرسانات، محارة، دهان، سيراميك، نجارة، وبلوك.",
+  "description": "حاسبات كميات للموقع: حديد التسليح، نجارة، خرسانات، محارة، دهان، سيراميك، وبلوك — بالمتر المكعب والمربع والطولي.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -29,6 +29,26 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "prefer_related_applications": false,
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
+  "screenshots": [
+    {
+      "src": "shot-app.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "أقسام كميات والوحدات"
     }
   ]
 }
