@@ -434,6 +434,14 @@
   paintStatic('tiles');
   paintStatic('block');
 
+  /* علامة صغيرة بتتحط لو كروم شاف التطبيق قابل للتسطيب */
+  window.addEventListener('beforeinstallprompt', function () {
+    try { document.documentElement.setAttribute('data-installable', '1'); } catch (e) { }
+  });
+  window.addEventListener('appinstalled', function () {
+    try { document.documentElement.setAttribute('data-installed', '1'); } catch (e) { }
+  });
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
   }
