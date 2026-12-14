@@ -274,7 +274,7 @@
       out.innerHTML = fmt(a, 2) + '<span class="u">م²</span>';
       if (sec === 'steel') sub.innerHTML = 'وزن المتر ' + fmt(kgPerM(st.d), 3) + ' كجم';
       if (sec === 'paint') {
-        var c = gv('paint', 'c'), cov = gv('paint', 'cov');
+        var c = gvin('paint', 'c'), cov = gvin('paint', 'cov');
         if (c > 0 && cov > 0) sub.innerHTML = 'الدهان: ' + fmt(a * c / cov, 1) + ' لتر';
       }
       return;
@@ -323,7 +323,8 @@
     for (i = 0; i < set.length; i++) {
       var k = set[i][0], lab = set[i][1], dflt = set[i][2];
       var cur = (k in v) ? v[k] : (dflt == null ? '' : dflt);
-      h += '<div class="fl"><button class="x" data-x="' + sec + '" data-f="' + k + '">✕</button>'
+      var wide = (set.length % 2 === 1 && i === set.length - 1) ? ' wide' : '';
+      h += '<div class="fl' + wide + '"><button class="x" data-x="' + sec + '" data-f="' + k + '">✕</button>'
         + '<span>' + lab + '</span>'
         + '<input data-c="' + sec + '" data-f="' + k + '" inputmode="decimal" type="text" value="' + esc(cur) + '"></div>';
     }
