@@ -270,7 +270,9 @@
     var e = document.querySelector('input[data-c="' + sec + '"][data-f="' + k + '"]');
     return e ? num(e.value) : 0;
   }
-  function kgPerM(d) { return d * d / 162; }
+  /* نفس أوزان الجدول المرجعي بالظبط عشان الحاسبة والجدول ما يختلفوش */
+  var NOM = { 8: 0.395, 10: 0.617, 12: 0.888, 14: 1.21, 16: 1.58, 18: 2, 20: 2.47, 22: 2.98, 25: 3.85 };
+  function kgPerM(d) { return NOM[d] || d * d / 162; }
   function steelLine(kgm) {
     return 'وزن المتر: ' + fmt(kgm, 3) + ' كجم · وزن السيخ 12 م: ' + fmt(kgm * 12, 2) + ' كجم';
   }
